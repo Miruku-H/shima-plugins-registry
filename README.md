@@ -12,5 +12,11 @@ Open a PR adding a proposal under proposals/ with the repository URL and numeric
 
 - Review the real ZIP and match the manifest bytes. Record separate locks per architecture. Increment revoked.json sequence on every renewal, include all earlier revoked SHA-256 values and renew before expiresAt. Expiry blocks new installs and upgrades.
 - Run `node verify.mjs --sign <offline-key>` locally, then `node verify.mjs` and `node --test test.mjs`. The desktop client pins the public key independently. Never sign an unreviewed checkout. 原始 JSON 和签名一起提交。私钥始终留在离线环境。
-- Deploy worker.mjs and schema.mjs as ES modules. Bind Workers KV as PLUGINS, schedule `7,37 * * * *` UTC and route only `shima.miruku.tech/plugins/*`. The Worker serves text and detached signatures only. Incomplete searches and upstream failures leave the previous snapshot in place. Topic repositories need a root manifest at the release tag. 缺失摘要只提供来源信息。重传旧版会暂停分发，原记录保存在 KV。
+- Deploy worker.mjs, catalog.mjs and schema.mjs as ES modules. Bind Workers KV as PLUGINS, schedule `7,37 * * * *` UTC and route only `shima.miruku.tech/plugins/*`. The Worker serves text and detached signatures only. Incomplete searches, timeouts and rate limits preserve the previous index. A repository with restricted access is skipped. Topic repositories need a root manifest at the release tag. 缺失摘要只提供来源信息。重传旧版会暂停分发，原摘要保存在 KV。
+
+## Index migration / 索引迁移
+
+Keep the existing KV namespace. Run a successful scheduled update before switching traffic and verify that the new `index` key contains both architectures. The first update imports the legacy `snapshot` into compact `history` and writes `index` last. Leave `snapshot` in place for rollback. Configure an optional read-only `GITHUB_TOKEN` as a Worker secret for GitHub API calls. It is never sent to the raw file host.
+
+沿用原 KV，先跑一次索引任务，确认 `index` 中有两种架构再切流。旧 `snapshot` 保留供回退。每仓最多新增至 256 条历史记录，全局最多 32,768 条。达到上限后保留已有锁，新版本仅展示来源。
 - [GitHub Search](https://docs.github.com/en/rest/search/search) · [Release assets](https://docs.github.com/en/rest/releases/assets) · [Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)
