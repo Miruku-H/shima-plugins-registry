@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "repository": "Miruku-H/shima-plugin-template",
+      "repoId": 1508353400,
+      "ownerId": 261186895,
+      "subDir": "",
+      "version": "1.0.0",
+      "arch": "win-x64",
+      "releaseId": 494249684,
+      "assetId": 926777526,
+      "byteSize": 485,
+      "sha256": "153125a0e06f011649889a432804134243115105eb4a4ac30aa5d0557216caf5",
+      "tag": "v1.0.0",
+      "asset": "local-progress.zip",
+      "manifest": "{\n  \"schemaVersion\": 1,\n  \"id\": \"local-progress\",\n  \"version\": \"1.0.0\",\n  \"minShimaVersion\": \"1.6.0\",\n  \"name\": {\n    \"zh\": \"本机进度\",\n    \"en\": \"Local progress\"\n  },\n  \"summary\": {\n    \"zh\": \"从自选 JSON 读取任务完成百分比\",\n    \"en\": \"Display task progress from a JSON file you choose\"\n  },\n  \"author\": {\n    \"name\": \"Shima\"\n  },\n  \"runtime\": {\n    \"kind\": \"local-json\",\n    \"source\": 1,\n    \"field\": [\n      \"task\",\n      \"progress\"\n    ],\n    \"min\": 0,\n    \"max\": 100,\n    \"unit\": \"%\"\n  },\n  \"slots\": [\n    \"expanded_card\",\n    \"right_split\"\n  ],\n  \"permissions\": {\n    \"actions\": []\n  }\n}\n",
+      "paused": false
+    },
+    {
+      "repository": "Miruku-H/shima-plugin-template",
+      "repoId": 1508353400,
+      "ownerId": 261186895,
+      "subDir": "",
+      "version": "1.0.0",
+      "arch": "win-arm64",
+      "releaseId": 494249684,
+      "assetId": 926777526,
+      "byteSize": 485,
+      "sha256": "153125a0e06f011649889a432804134243115105eb4a4ac30aa5d0557216caf5",
+      "tag": "v1.0.0",
+      "asset": "local-progress.zip",
+      "manifest": "{\n  \"schemaVersion\": 1,\n  \"id\": \"local-progress\",\n  \"version\": \"1.0.0\",\n  \"minShimaVersion\": \"1.6.0\",\n  \"name\": {\n    \"zh\": \"本机进度\",\n    \"en\": \"Local progress\"\n  },\n  \"summary\": {\n    \"zh\": \"从自选 JSON 读取任务完成百分比\",\n    \"en\": \"Display task progress from a JSON file you choose\"\n  },\n  \"author\": {\n    \"name\": \"Shima\"\n  },\n  \"runtime\": {\n    \"kind\": \"local-json\",\n    \"source\": 1,\n    \"field\": [\n      \"task\",\n      \"progress\"\n    ],\n    \"min\": 0,\n    \"max\": 100,\n    \"unit\": \"%\"\n  },\n  \"slots\": [\n    \"expanded_card\",\n    \"right_split\"\n  ],\n  \"permissions\": {\n    \"actions\": []\n  }\n}\n",
+      "paused": false
+    }
+  ]
+}
