@@ -3,7 +3,7 @@ const base='https://api.github.com/repos/'
 const headers={'User-Agent':'Shima-Discovery/1','Accept':'application/vnd.github+json'}
 const maxBytes=2*1024*1024
 async function get(url,optional=false,raw=false){
-  const r=await fetch(url,{headers,redirect:'error',signal:AbortSignal.timeout(10000)})
+  const r=await fetch(url,{headers,redirect:'manual',signal:AbortSignal.timeout(10000)})
   if(optional&&r.status===404)return null
   if(!r.ok)throw Error('upstream '+r.status)
   const reader=r.body.getReader(), chunks=[]
@@ -41,7 +41,7 @@ export async function discover(read=get,now=Date.now()){
         return
       }
       if(data.items.length!==Math.min(100,total-(page-1)*100))throw Error('short page')
-      for(const r of data.items)if(!r.archived&&!r.disabled&&r.size>0&&r.owner?.id&&r.id&&
+      for(const r of data.items)if(!r.archived&&!r.disabled&&(r.size>0||r.pushed_at)&&r.owner?.id&&r.id&&
         /^[\w-]+\/[\w.-]+$/.test(r.full_name))found.set(r.id,r)
       if(page*100>=total)return
     }
@@ -107,7 +107,7 @@ export default {
       if(!snapshot?.index)return new Response(null,{status:503})
       return new Response(req.method==='GET'?JSON.stringify(snapshot.index):null,{headers:h})
     }
-    const upstream=await fetch('https://raw.githubusercontent.com/Miruku-H/shima-plugins-registry/main/'+name,{redirect:'error',cf:{cacheEverything:true,cacheTtl:300}})
+    const upstream=await fetch('https://raw.githubusercontent.com/Miruku-H/shima-plugins-registry/main/'+name,{redirect:'manual',cf:{cacheEverything:true,cacheTtl:300}})
     return upstream.ok?new Response(req.method==='GET'?upstream.body:null,{headers:h}):new Response(null,{status:502})
   }
 }
