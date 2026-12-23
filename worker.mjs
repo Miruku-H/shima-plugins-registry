@@ -2,8 +2,20 @@ import {parse,manifest} from './schema.mjs'
 const base='https://api.github.com/repos/'
 const headers={'User-Agent':'Shima-Discovery/1','Accept':'application/vnd.github+json'}
 const maxBytes=2*1024*1024
+// The unauthenticated Search API can be shared with other edge tenants. Only retry
+// explicit temporary HTTP responses. Never commit partial results after a timeout.
+export async function request(url,send=fetch,wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))){
+  for(let attempt=0;;attempt++){
+    const r=await send(url,{headers,redirect:'manual',signal:AbortSignal.timeout(10000)})
+    if(attempt>=2||![403,429,500,502,503,504].includes(r.status))return r
+    const seconds=Number(r.headers.get('Retry-After'))||Math.ceil(Number(r.headers.get('X-RateLimit-Reset'))-Date.now()/1000)
+    if(seconds>65)return r
+    await r.body?.cancel()
+    await wait((seconds>0?seconds+1:3+attempt*6)*1000)
+  }
+}
 async function get(url,optional=false,raw=false){
-  const r=await fetch(url,{headers,redirect:'manual',signal:AbortSignal.timeout(10000)})
+  const r=await request(url)
   if(optional&&r.status===404)return null
   if(!r.ok)throw Error('upstream '+r.status)
   const reader=r.body.getReader(), chunks=[]
@@ -96,7 +108,14 @@ export async function update(kv,read=get){
   return index
 }
 export default {
-  async scheduled(event,env){await update(env.PLUGINS)},
+  async scheduled(event,env){
+    try { await update(env.PLUGINS) }
+    catch(e){
+      const reason=/^(upstream \d+|incomplete|search changed|short page|shard limit|index full|size)$/.test(e.message)?e.message:e.name
+      await env.PLUGINS.put('last-failure',JSON.stringify({at:event.scheduledTime,reason}))
+      throw e
+    }
+  },
   async fetch(req,env,ctx){
     const path=new URL(req.url).pathname
     if(!['GET','HEAD'].includes(req.method)||!/^\/plugins\/(community-index\.json|(?:registry|revoked)\.json(?:\.sig)?)$/.test(path))return new Response(null,{status:404})

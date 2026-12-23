@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import worker,{update,discover} from './worker.mjs'
+import worker,{request,update,discover} from './worker.mjs'
 const repo={id:1,size:1,owner:{id:20},full_name:'sample/plugin',default_branch:'main'}
 const meta=JSON.parse(readFileSync('registry.json')).items[0].manifest
 function fixture(){
@@ -40,5 +40,13 @@ test('shard before the search cap, dedupe owners, filter empty and archived',asy
    return decodeURIComponent(url).includes('stars:')?{total_count:3,incomplete_results:false,items:[repo,{...repo,id:2,archived:true},{...repo,id:3,size:0}]}:{total_count:1000,incomplete_results:false,items:[]}
  })
  assert.equal(calls,3);assert.equal(rows.length,1)
+})
+test('bounded rate-limit retry, no partial results or timeout retries',async()=>{
+ let attempts=0,waits=0
+ const rateLimit=async()=>new Response(null,{status:++attempts<3?429:200})
+ assert.equal((await request('test',rateLimit,async()=>waits++)).status,200)
+ assert.equal(attempts,3);assert.equal(waits,2)
+ await assert.rejects(request('test',async()=>{throw Error('timeout')},async()=>waits++))
+ assert.equal(waits,2)
 })
 test('no binary proxy',async()=>assert.equal((await worker.fetch(new Request('https://example.org/plugins/payload.zip'))).status,404))
